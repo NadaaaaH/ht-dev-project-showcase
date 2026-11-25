@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -8,6 +8,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   Check,
+  ChevronDown,
   Code2,
   FileText,
   Layers3,
@@ -15,7 +16,8 @@ import {
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { addons, includedBenefits, prices, projectCategories, projects } from "@/lib/ht-dev-data";
+import { addons, includedBenefits, portfolioProjects, prices, projectCategories, projects } from "@/lib/ht-dev-data";
+import { MediaLoop } from "@/components/MediaLoop";
 import { LocalizedContent, type Language } from "@/lib/localization";
 
 export const Route = createFileRoute("/")({
@@ -216,30 +218,125 @@ function HTDevSite() {
 
         <LocalizedContent language={language}>
           <footer className="site-footer flex flex-col gap-2 border-t border-border/70 px-5 py-4 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-8">
-            <span>© 2026 Haifa Team Dev.</span>
-            <span className="footer-services">Jasa Pembuatan Proyek Software</span>
+            <button
+              type="button"
+              className="edge-navigation edge-previous"
+              aria-label="Buka panel sebelumnya"
+              onClick={() => changePanel(activePanel - 1)}
+              disabled={activePanel === 0}
+            >
+              <ArrowLeft size={16} />
+            </button>
+            <div className="site-footer-copy">
+              <span>© 2026 Haifa Team Dev.</span>
+              <span className="footer-services">Jasa Pembuatan Proyek Software</span>
+            </div>
+            <button
+              type="button"
+              className="edge-navigation edge-next"
+              aria-label="Buka panel berikutnya"
+              onClick={() => changePanel(activePanel + 1)}
+              disabled={activePanel === panels.length - 1}
+            >
+              <ArrowRight size={16} />
+            </button>
           </footer>
         </LocalizedContent>
       </div>
-      <button
-        className="edge-navigation edge-previous"
-        aria-label="Buka panel sebelumnya"
-        onClick={() => changePanel(activePanel - 1)}
-        disabled={activePanel === 0}
-      >
-        <ArrowLeft size={17} />
-      </button>
-      <button
-        className="edge-navigation edge-next"
-        aria-label="Buka panel berikutnya"
-        onClick={() => changePanel(activePanel + 1)}
-        disabled={activePanel === panels.length - 1}
-      >
-        <ArrowRight size={17} />
-      </button>
     </main>
   );
 }
+
+const HOME_FEATURES = [
+  {
+    icon: <FileText size={44} strokeWidth={1.75} />,
+    title: "Harga Transparan di Awal",
+    text: "Estimasi harga tertera jelas dan setiap biaya tambahan selalu disepakati sebelum DP tanpa biaya tersembunyi.",
+  },
+  {
+    icon: <Layers3 size={44} strokeWidth={1.75} />,
+    title: "Hak Milik Penuh 100%",
+    text: "Seluruh source code, akses database, dan konfigurasi deployment dipindahkan sepenuhnya ke akunmu setelah pelunasan.",
+  },
+  {
+    icon: <Code2 size={44} strokeWidth={1.75} />,
+    title: "Kode Bersih + Dokumentasi",
+    text: "Proyek diserahkan lewat repositori GitHub yang rapi lengkap dengan file README dan PDF alur sistem agar mudah dikembangkan kembali.",
+  },
+  {
+    icon: <Check size={44} strokeWidth={1.75} />,
+    title: "Revisi & Garansi Terjamin",
+    text: "Dapatkan 3x kesempatan revisi dalam 7 hari serta garansi perbaikan bug selama 14 hari setelah serah terima.",
+  },
+] as const;
+
+const FeatureCard = memo(function FeatureCard({
+  feature,
+  index,
+}: {
+  feature: (typeof HOME_FEATURES)[number];
+  index: number;
+}) {
+  const [isTapped, setIsTapped] = useState(false);
+  const tapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (tapTimerRef.current) clearTimeout(tapTimerRef.current);
+    };
+  }, []);
+
+  const handlePointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === "mouse") return;
+    if (tapTimerRef.current) clearTimeout(tapTimerRef.current);
+    setIsTapped(true);
+  }, []);
+
+  const handlePointerEnd = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === "mouse") return;
+    if (tapTimerRef.current) clearTimeout(tapTimerRef.current);
+    tapTimerRef.current = setTimeout(() => {
+      setIsTapped(false);
+    }, 180);
+  }, []);
+
+  return (
+    <div
+      className={`feature-card-wrap${isTapped ? " feature-card-tapped" : ""}`}
+      onPointerDown={handlePointerDown}
+      onPointerUp={handlePointerEnd}
+      onPointerCancel={handlePointerEnd}
+      onPointerLeave={handlePointerEnd}
+    >
+      <article className={`feature-card feature-tint-${index + 1}`}>
+        <div className="feature-top">
+          <div className="feature-icon" aria-hidden="true">
+            {feature.icon}
+          </div>
+          <h2>{feature.title}</h2>
+        </div>
+        <svg
+          className="feature-wave"
+          viewBox="0 0 400 36"
+          preserveAspectRatio="none"
+          shapeRendering="geometricPrecision"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path
+            d="M0,16 C66,2 133,2 200,16 S333,30 400,16 V36 H0 Z"
+            fill="currentColor"
+            shapeRendering="geometricPrecision"
+          />
+        </svg>
+        <div className="feature-detail">
+          <span className="feature-number">0{index + 1}</span>
+          <p>{feature.text}</p>
+        </div>
+      </article>
+    </div>
+  );
+});
 
 function HomePanel({
   language,
@@ -248,29 +345,6 @@ function HomePanel({
   language: Language;
   onPanelChange: (index: number) => void;
 }) {
-  const reduceMotion = useReducedMotion();
-  const features = [
-    {
-      icon: <FileText />,
-      title: "Harga Transparan di Awal",
-      text: "Estimasi harga tertera jelas dan setiap biaya tambahan selalu disepakati sebelum DP tanpa biaya tersembunyi.",
-    },
-    {
-      icon: <Layers3 />,
-      title: "Hak Milik Penuh 100%",
-      text: "Seluruh source code, akses database, dan konfigurasi deployment dipindahkan sepenuhnya ke akunmu setelah pelunasan.",
-    },
-    {
-      icon: <Code2 />,
-      title: "Kode Bersih + Dokumentasi",
-      text: "Proyek diserahkan lewat repositori GitHub yang rapi lengkap dengan file README dan PDF alur sistem agar mudah dikembangkan kembali.",
-    },
-    {
-      icon: <Check />,
-      title: "Revisi & Garansi Terjamin",
-      text: "Dapatkan 3x kesempatan revisi dalam 7 hari serta garansi perbaikan bug selama 14 hari setelah serah terima.",
-    },
-  ];
   return (
     <div className="home-panel content-wrap">
       <LocalizedContent language={language}>
@@ -290,105 +364,9 @@ function HomePanel({
         </div>
         <section className="feature-section" aria-label="Keunggulan HT Dev">
           <div className="feature-grid">
-            {features.map((feature, index) => {
-              const tilt = index % 2 === 0 ? 1.5 : -1.5;
-              return (
-                <motion.div
-                  className="feature-card-wrap"
-                  key={feature.title}
-                  initial="rest"
-                  whileHover={reduceMotion ? "reduced" : "hover"}
-                  whileTap={reduceMotion ? "reduced" : "hover"}
-                >
-                  <motion.article
-                    className={`feature-card feature-tint-${index + 1}`}
-                    variants={{
-                      rest: { y: 0, scale: 1, rotate: 0 },
-                      hover: {
-                        y: [-10, -16, -10],
-                        scale: 1.04,
-                        rotate: tilt,
-                        transition: {
-                          y: { duration: 2.4, repeat: Infinity, ease: "easeInOut" },
-                          scale: { type: "spring", stiffness: 250, damping: 18 },
-                          rotate: { type: "spring", stiffness: 250, damping: 18 },
-                        },
-                      },
-                      reduced: { y: 0, scale: 1, rotate: 0 },
-                    }}
-                  >
-                    <div className="feature-top">
-                      <motion.div
-                        className="feature-icon"
-                        aria-hidden="true"
-                        variants={{
-                          rest: { y: 0, rotate: 0 },
-                          hover: {
-                            y: -4,
-                            rotate: -tilt,
-                            transition: { type: "spring", stiffness: 250, damping: 18 },
-                          },
-                          reduced: { y: 0, rotate: 0 },
-                        }}
-                      >
-                        {feature.icon}
-                      </motion.div>
-                      <h2>{feature.title}</h2>
-                    </div>
-                    <div className="feature-detail">
-                      <motion.svg
-                        className="feature-wave feature-wave-back"
-                        viewBox="0 0 400 60"
-                        preserveAspectRatio="none"
-                        aria-hidden="true"
-                        focusable="false"
-                        variants={{
-                          rest: {
-                            x: ["-2%", "2%", "-2%"],
-                            transition: { duration: 8, repeat: Infinity, ease: "easeInOut" },
-                          },
-                          hover: {
-                            x: ["-2%", "2%", "-2%"],
-                            transition: { duration: 2.4, repeat: Infinity, ease: "easeInOut" },
-                          },
-                          reduced: { x: 0, transition: { duration: 0 } },
-                        }}
-                      >
-                        <path
-                          d="M0 26 C78 5 148 52 224 24 C290 2 337 40 400 17 L400 60 L0 60 Z"
-                          fill="currentColor"
-                        />
-                      </motion.svg>
-                      <motion.svg
-                        className="feature-wave feature-wave-front"
-                        viewBox="0 0 400 60"
-                        preserveAspectRatio="none"
-                        aria-hidden="true"
-                        focusable="false"
-                        variants={{
-                          rest: {
-                            x: ["-2%", "2%", "-2%"],
-                            transition: { duration: 8, repeat: Infinity, ease: "easeInOut" },
-                          },
-                          hover: {
-                            x: ["-2%", "2%", "-2%"],
-                            transition: { duration: 2.4, repeat: Infinity, ease: "easeInOut" },
-                          },
-                          reduced: { x: 0, transition: { duration: 0 } },
-                        }}
-                      >
-                        <path
-                          d="M0 30 C80 0 140 60 220 30 C290 5 340 35 400 20 L400 60 L0 60 Z"
-                          fill="currentColor"
-                        />
-                      </motion.svg>
-                      <p>{feature.text}</p>
-                      <span className="feature-number">0{index + 1}</span>
-                    </div>
-                  </motion.article>
-                </motion.div>
-              );
-            })}
+            {HOME_FEATURES.map((feature, index) => (
+              <FeatureCard key={feature.title} feature={feature} index={index} />
+            ))}
           </div>
         </section>
         <section className="process-section" aria-labelledby="process-title">
@@ -499,7 +477,9 @@ function PortfolioPanel({
             <span className="title-underline">bukan janji.</span>
           </h1>
         </div>
-        <PortfolioProjectGallery />
+      </LocalizedContent>
+      <PortfolioProjectGallery language={language} />
+      <LocalizedContent language={language}>
         <div className="portfolio-end-note">
           <span>Butuh yang seperti ini untuk kuliah, usaha, atau event?</span>
           <Button
@@ -515,75 +495,207 @@ function PortfolioPanel({
   );
 }
 
-function PortfolioProjectGallery() {
-  const [activeProject, setActiveProject] = useState(0);
-  const galleryRef = useRef<HTMLDivElement>(null);
+const CARDS_PER_ROW = 4;
+
+function PortfolioProjectGallery({ language }: { language: Language }) {
+  const [isMobile, setIsMobile] = useState(false);
+  const [mobileActiveIdx, setMobileActiveIdx] = useState(0);
+  const scrollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    galleryRef.current?.querySelectorAll("img").forEach((image) => {
-      if (image.complete && image.naturalWidth === 0) image.style.display = "none";
-    });
+    const mq = window.matchMedia("(max-width: 767px)");
+    const update = () => setIsMobile(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => {
+      mq.removeEventListener("change", update);
+      if (scrollTimerRef.current) clearTimeout(scrollTimerRef.current);
+    };
+  }, []);
+
+  const handleMobileSelect = useCallback((globalIdx: number, cardEl: HTMLButtonElement | null) => {
+    setMobileActiveIdx(globalIdx);
+    if (!cardEl) return;
+    if (scrollTimerRef.current) clearTimeout(scrollTimerRef.current);
+    scrollTimerRef.current = setTimeout(() => {
+      const slideEl = cardEl.closest(".panel-slide") as HTMLElement | null;
+      if (!slideEl) return;
+      const cardRect = cardEl.getBoundingClientRect();
+      const slideRect = slideEl.getBoundingClientRect();
+      if (cardRect.top < slideRect.top + 12 || cardRect.bottom > slideRect.bottom - 12) {
+        slideEl.scrollTo({
+          top: Math.max(0, slideEl.scrollTop + (cardRect.top - slideRect.top) - 12),
+          behavior: "smooth",
+        });
+      }
+    }, 520);
+  }, []);
+
+  // Split projects into rows of max 4.
+  const rows: typeof portfolioProjects[] = [];
+  for (let i = 0; i < portfolioProjects.length; i += CARDS_PER_ROW) {
+    rows.push(portfolioProjects.slice(i, i + CARDS_PER_ROW));
+  }
+
+  return (
+    <div
+      className="portfolio-gallery-rows"
+      aria-label={language === "id" ? "Galeri proyek" : "Project gallery"}
+    >
+      {rows.map((rowItems, rowIdx) => (
+        <PortfolioRow
+          key={rowIdx}
+          items={rowItems}
+          language={language}
+          rowIndex={rowIdx}
+          isMobile={isMobile}
+          mobileActiveIdx={mobileActiveIdx}
+          onMobileSelect={handleMobileSelect}
+        />
+      ))}
+    </div>
+  );
+}
+
+function PortfolioRow({
+  items,
+  language,
+  rowIndex,
+  isMobile,
+  mobileActiveIdx,
+  onMobileSelect,
+}: {
+  items: typeof portfolioProjects;
+  language: Language;
+  rowIndex: number;
+  isMobile: boolean;
+  mobileActiveIdx: number;
+  onMobileSelect: (globalIdx: number, cardEl: HTMLButtonElement | null) => void;
+}) {
+  const [activeIdx, setActiveIdx] = useState(0);
+  const rowRef = useRef<HTMLDivElement>(null);
+  const [isRowVisible, setIsRowVisible] = useState(false);
+
+  useEffect(() => {
+    const el = rowRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) {
+          setIsRowVisible(entry.isIntersecting);
+        }
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
   }, []);
 
   return (
-    <div ref={galleryRef} className="portfolio-gallery" aria-label="Galeri proyek">
-      {projects.map((item, index) => {
-        const isActive = activeProject === index;
+    <div
+      ref={rowRef}
+      className="portfolio-gallery"
+      aria-label={
+        language === "id"
+          ? `Baris portofolio ${rowIndex + 1}`
+          : `Portfolio row ${rowIndex + 1}`
+      }
+    >
+      {items.map((item, idx) => {
+        const globalIdx = rowIndex * CARDS_PER_ROW + idx;
+        const isActive = isMobile ? mobileActiveIdx === globalIdx : activeIdx === idx;
         return (
-          <button
-            key={item.name}
-            type="button"
-            className={`project-card ${isActive ? "project-expanded" : "project-collapsed"}`}
-            onClick={() => setActiveProject(index)}
-            aria-label={`Lihat ${item.name}`}
-            aria-pressed={isActive}
-          >
-            {item.image ? (
-              <img
-                className="project-card-image"
-                src={item.image}
-                alt=""
-                aria-hidden="true"
-                onError={(event) => {
-                  event.currentTarget.style.display = "none";
-                }}
-              />
-            ) : null}
-            <span className="project-shade" aria-hidden="true" />
-            {isActive ? (
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.span
-                  key={item.name}
-                  className="project-card-copy"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  <strong className="project-card-title">{item.name}</strong>
-                  <span className="project-card-description">{item.description}</span>
-                  <span className="project-card-features">
-                    {item.features.map((feature) => (
-                      <span key={feature}>
-                        <Check size={12} aria-hidden="true" />
-                        <span>{feature}</span>
-                      </span>
-                    ))}
-                  </span>
-                </motion.span>
-              </AnimatePresence>
-            ) : (
-              <span className="collapsed-project-mark" aria-hidden="true">
-                <span>{item.icon}</span>
-                <small>{item.name}</small>
-              </span>
-            )}
-          </button>
+          <PortfolioProjectCard
+            key={item.id}
+            item={item}
+            language={language}
+            isActive={isActive}
+            isRowVisible={isRowVisible}
+            onSelect={(cardEl) => {
+              if (isMobile) {
+                onMobileSelect(globalIdx, cardEl);
+              } else {
+                setActiveIdx(idx);
+              }
+            }}
+          />
         );
       })}
     </div>
   );
 }
+
+interface PortfolioProjectCardProps {
+  item: (typeof portfolioProjects)[number];
+  language: Language;
+  isActive: boolean;
+  isRowVisible: boolean;
+  onSelect: (cardEl: HTMLButtonElement | null) => void;
+}
+
+const PortfolioProjectCard = memo(function PortfolioProjectCard({
+  item,
+  language,
+  isActive,
+  isRowVisible,
+  onSelect,
+}: PortfolioProjectCardProps) {
+  const cardRef = useRef<HTMLButtonElement>(null);
+  const title = item.title[language];
+  const desc = item.desc[language];
+  const checks = item.checks[language];
+  const label = item.label[language];
+
+  return (
+    <button
+      ref={cardRef}
+      type="button"
+      className={`project-card ${isActive ? "project-expanded" : "project-collapsed"}`}
+      onClick={() => onSelect(cardRef.current)}
+      aria-label={title}
+      aria-pressed={isActive}
+    >
+      <div className="project-media-stage">
+        {/* Media slideshow / paused initial frame */}
+        <MediaLoop
+          items={item.media}
+          projectId={item.id}
+          isActive={isActive}
+          isPaused={!isRowVisible}
+        />
+
+        {/* Gradient shade overlay */}
+        <span className="project-shade" aria-hidden="true" />
+
+        {/* Collapsed label (stays in DOM; opacity animated via CSS) */}
+        <span className="collapsed-project-mark" aria-hidden={isActive}>
+          <span className="collapsed-project-icon" aria-hidden="true">
+            <ArrowUpRight size={15} />
+          </span>
+          <small>{label}</small>
+          <ChevronDown className="collapsed-project-chevron" size={18} aria-hidden="true" />
+        </span>
+      </div>
+
+      {/* Expanded content (stays in DOM; text container has fixed width on desktop, bottom block on mobile) */}
+      <div className="project-card-copy-wrap" aria-hidden={!isActive}>
+        <span className="project-card-copy">
+          <strong className="project-card-title">{title}</strong>
+          <span className="project-card-description">{desc}</span>
+          <span className="project-card-features">
+            {checks.map((check) => (
+              <span key={check}>
+                <Check size={12} aria-hidden="true" />
+                <span>{check}</span>
+              </span>
+            ))}
+          </span>
+        </span>
+      </div>
+    </button>
+  );
+});
 
 function OrderPanel({
   language,

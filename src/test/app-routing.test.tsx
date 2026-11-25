@@ -1,6 +1,5 @@
 import { QueryClient } from "@tanstack/react-query";
 import { createRouter, rootRouteId } from "@tanstack/react-router";
-import { describe, expect, it } from "vitest";
 
 import { routeTree } from "@/routeTree.gen";
 import { prices, projects, projectCategories } from "@/lib/ht-dev-data";

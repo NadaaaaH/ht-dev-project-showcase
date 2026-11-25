@@ -183,7 +183,6 @@ const english: Record<string, string> = {
     "A web system with frontend, backend, database, and deployment setup.",
   "Alur dan data sesuai kebutuhan": "Custom workflows and data",
   "Source code dan panduan": "Source code and guide",
-  "CRUD Produk": "Product CRUD",
   "Aplikasi Android siap pakai dalam bentuk file installer APK.":
     "A ready-to-use Android app delivered as an APK installer.",
   "Penyimpanan lokal atau cloud": "Local or cloud storage",

@@ -2,6 +2,179 @@ import recircle from "@/assets/ht-recircle.png.asset.json";
 import preseden from "@/assets/ht-preseden.png.asset.json";
 import facicheck from "@/assets/ht-facicheck.png.asset.json";
 import studiLab from "@/assets/ht-studiolab.png.asset.json";
+import type { MediaItem } from "@/lib/cloudinary";
+
+export interface PortfolioProject {
+  id: string;
+  label: { id: string; en: string };
+  title: { id: string; en: string };
+  desc: { id: string; en: string };
+  checks: { id: string[]; en: string[] };
+  media: MediaItem[];
+}
+
+export const portfolioProjects: PortfolioProject[] = [
+  {
+    id: "tumbuhberbagi",
+    label: { id: "Ujian Online", en: "Online Exam" },
+    title: { id: "Website Ujian & Pembelajaran Online", en: "Online Exam & Learning Website" },
+    desc: {
+      id: "Platform ujian simulasi online dengan penilaian otomatis.",
+      en: "Online mock-exam platform with automatic scoring.",
+    },
+    checks: {
+      id: [
+        "Login multi-role (siswa & admin)",
+        "Ujian real-time dengan timer",
+        "Dashboard admin & bank soal",
+        "Laporan hasil PDF otomatis",
+      ],
+      en: [
+        "Multi-role login (student & admin)",
+        "Real-time exams with timer",
+        "Admin dashboard & question bank",
+        "Automated PDF reports",
+      ],
+    },
+    media: [
+      { type: "video", id: "tumbuhberbagi-main" },
+      { type: "video", id: "tumbuhberbagi-siswanew" },
+      { type: "video", id: "tumbuhberbagi-adminnew" },
+    ],
+  },
+  {
+    id: "adil",
+    label: { id: "Deteksi AI", en: "AI Detection" },
+    title: { id: "Website Analisis & Deteksi Berbasis AI", en: "AI-Powered Analysis & Detection Website" },
+    desc: {
+      id: "Aplikasi web pendeteksi kemiripan dari teks, PDF, dan gambar.",
+      en: "Web app that detects similarity across text, PDFs, and images.",
+    },
+    checks: {
+      id: [
+        "Analisis teks (TF-IDF & embedding)",
+        "OCR & pengenalan gambar poster",
+        "Integrasi AI (Gemini API)",
+        "Skor kemiripan instan",
+      ],
+      en: [
+        "Text analysis (TF-IDF & embeddings)",
+        "OCR & poster image recognition",
+        "AI integration (Gemini API)",
+        "Instant similarity score",
+      ],
+    },
+    media: [
+      { type: "video", id: "adim-main" },
+      { type: "video", id: "adil-fitur" },
+    ],
+  },
+  {
+    id: "prokerkita",
+    label: { id: "Perencanaan", en: "Planning" },
+    title: { id: "Website Perencanaan Interaktif", en: "Interactive Planning Website" },
+    desc: {
+      id: "Website perencanaan program dengan peta dan grafik interaktif.",
+      en: "Planning website with interactive maps and charts.",
+    },
+    checks: {
+      id: [
+        "Form input data & anggaran",
+        "Peta interaktif dengan filter",
+        "Grafik proyeksi dampak",
+        "Animasi halus (GSAP)",
+      ],
+      en: [
+        "Data & budget input form",
+        "Interactive map with filters",
+        "Impact projection charts",
+        "Smooth GSAP animations",
+      ],
+    },
+    media: [
+      { type: "video", id: "prokerkita" },
+    ],
+  },
+  {
+    id: "kerjaasyik",
+    label: { id: "Pengecek Online", en: "Online Checker" },
+    title: { id: "Website Pengecek & Kalkulator Online", en: "Online Checker & Calculator Website" },
+    desc: {
+      id: "Website pengecekan lowongan dan estimasi gaji.",
+      en: "Website for job-posting checks and salary estimates.",
+    },
+    checks: {
+      id: [
+        "Pengecekan berbasis indikator risiko",
+        "Kalkulator & pembanding gaji",
+        "Visual 3D interaktif (Three.js)",
+        "UI responsif & animatif",
+      ],
+      en: [
+        "Risk-indicator-based checking",
+        "Salary calculator & comparison",
+        "Interactive 3D visuals (Three.js)",
+        "Responsive, animated UI",
+      ],
+    },
+    media: [
+      { type: "video", id: "kejasyik" },
+    ],
+  },
+  {
+    id: "recircle",
+    label: { id: "E-Commerce", en: "E-Commerce" },
+    title: { id: "Website E-Commerce Preloved", en: "Preloved E-Commerce Website" },
+    desc: {
+      id: "Website penjualan untuk aplikasi preloved.",
+      en: "Sales website for a preloved marketplace app.",
+    },
+    checks: {
+      id: [
+        "Multi-role (admin, penjual, pembeli)",
+        "Pembayaran online (Midtrans)",
+        "Chat real-time antar pengguna",
+        "Dashboard admin & verifikasi penjual",
+      ],
+      en: [
+        "Multi-role (admin, seller, buyer)",
+        "Online payments (Midtrans)",
+        "Real-time user chat",
+        "Admin dashboard & seller verification",
+      ],
+    },
+    media: [
+      { type: "video", id: "recircle-main" },
+    ],
+  },
+  {
+    id: "jejakbumi",
+    label: { id: "UI/UX Mobile", en: "Mobile UI/UX" },
+    title: { id: "Desain UI/UX Aplikasi Mobile", en: "Mobile App UI/UX Design" },
+    desc: {
+      id: "Desain aplikasi mobile dari wireframe sampai prototype.",
+      en: "Mobile app design from wireframe to prototype.",
+    },
+    checks: {
+      id: [
+        "User flow & wireframe",
+        "Design system konsisten",
+        "Prototype interaktif Figma",
+        "Fitur gamifikasi (misi & poin)",
+      ],
+      en: [
+        "User flow & wireframe",
+        "Consistent design system",
+        "Interactive Figma prototype",
+        "Gamification (missions & points)",
+      ],
+    },
+    media: [
+      { type: "image", id: "Tanpa_judul_Presentasi" },
+      { type: "image", id: "download_13" },
+    ],
+  },
+];
 
 export const projects = [
   {
