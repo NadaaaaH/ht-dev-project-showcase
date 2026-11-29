@@ -23,7 +23,7 @@ const english: Record<string, string> = {
   "Terbuka untuk proyek baru": "Open for new projects",
   "Web, aplikasi, UI/UX & AI": "Web, apps, UI/UX & AI",
   "STUDIO DIGITAL INDEPENDEN": "INDEPENDENT DIGITAL STUDIO",
-  "Solusi Digital": "Digital Solutions",
+  "Pembuatan Software": "Software Development",
   "Cepat & Rapi": "Fast & Thoughtful",
   " untuk": " for",
   "Bisnis, Tugas, dan Ide Kreatifmu.": "Your Business, Projects, and Creative Ideas.",

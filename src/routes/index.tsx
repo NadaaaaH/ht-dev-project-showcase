@@ -531,7 +531,7 @@ function HomePanel({
         </div>
         <div className="hero-intro">
           <p className="hero-headline">
-            Solusi Digital
+            Pembuatan Software
             <br className="desktop-break" />{" "}
             <span className="headline-highlight">Cepat &amp; Rapi</span> untuk
             <br className="desktop-break" /> Bisnis, Tugas, dan Ide Kreatifmu.
@@ -806,6 +806,7 @@ function PortfolioRow({
             item={item}
             language={language}
             isActive={isActive}
+            isMobile={isMobile}
             isRowVisible={isRowVisible}
             onSelect={(cardEl) => {
               if (isMobile) {
@@ -825,6 +826,7 @@ interface PortfolioProjectCardProps {
   item: (typeof portfolioProjects)[number];
   language: Language;
   isActive: boolean;
+  isMobile: boolean;
   isRowVisible: boolean;
   onSelect: (cardEl: HTMLButtonElement | null) => void;
 }
@@ -833,6 +835,7 @@ const PortfolioProjectCard = memo(function PortfolioProjectCard({
   item,
   language,
   isActive,
+  isMobile,
   isRowVisible,
   onSelect,
 }: PortfolioProjectCardProps) {
@@ -876,7 +879,7 @@ const PortfolioProjectCard = memo(function PortfolioProjectCard({
       <div className="project-card-copy-wrap">
         <span className="project-card-copy">
           <strong className="project-card-title">{title}</strong>
-          <small className="project-card-category">{category}</small>
+          {(!isMobile || isActive) && <small className="project-card-category">{category}</small>}
           <span className="project-card-info" aria-hidden={!isActive}>
             <span className="project-card-description">{desc}</span>
             <span className="project-card-features">
