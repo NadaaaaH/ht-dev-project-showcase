@@ -183,7 +183,7 @@ export function MediaLoop({
     return undefined;
   }, [shouldPlay, activeSlot]);
 
-  // Image advance timer for image-only projects (e.g. jejakbumi)
+  // Image advance timer for image-only projects.
   useEffect(() => {
     if (!shouldPlay || fading) return;
 

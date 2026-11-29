@@ -235,7 +235,7 @@ const english: Record<string, string> = {
   "Masukkan namamu atau nama brand/instansi...": "Enter your name or your brand/organization...",
   "Pilih skema layanan": "Choose a service",
   "Target tenggat waktu": "Target deadline",
-  "Contoh: 25 November 2026 atau 7 hari kerja": "Example: November 25, 2026 or 7 business days",
+  "Contoh: 26 Desember 2026": "Example: December 26, 2026",
   "Butuh add-on?": "Need add-ons?",
   "Tidak perlu add-on": "No add-ons",
   "Ya, pilih add-on": "Yes, choose add-ons",

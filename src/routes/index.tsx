@@ -13,10 +13,18 @@ import {
   FileText,
   Layers3,
   Languages,
+  MessageCircle,
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { addons, includedBenefits, portfolioProjects, prices, projectCategories, projects } from "@/lib/ht-dev-data";
+import {
+  addons,
+  includedBenefits,
+  portfolioProjects,
+  prices,
+  projectCategories,
+  projects,
+} from "@/lib/ht-dev-data";
 import { MediaLoop } from "@/components/MediaLoop";
 import { LocalizedContent, type Language } from "@/lib/localization";
 
@@ -49,7 +57,7 @@ const panels = [
 ] as const;
 
 const motionEase = [0.22, 1, 0.36, 1] as const;
-const WHATSAPP_NUMBER = "62XXXXXXXXXX";
+const WA_NUMBER = "6285118537451"; // international format, no "+", no spaces, no leading 0
 
 function HTDevSite() {
   const [activePanel, setActivePanel] = useState(1);
@@ -532,7 +540,7 @@ function PortfolioProjectGallery({ language }: { language: Language }) {
   }, []);
 
   // Split projects into rows of max 4.
-  const rows: typeof portfolioProjects[] = [];
+  const rows: (typeof portfolioProjects)[] = [];
   for (let i = 0; i < portfolioProjects.length; i += CARDS_PER_ROW) {
     rows.push(portfolioProjects.slice(i, i + CARDS_PER_ROW));
   }
@@ -586,7 +594,7 @@ function PortfolioRow({
           setIsRowVisible(entry.isIntersecting);
         }
       },
-      { threshold: 0.05 }
+      { threshold: 0.05 },
     );
     observer.observe(el);
     return () => observer.disconnect();
@@ -597,9 +605,7 @@ function PortfolioRow({
       ref={rowRef}
       className="portfolio-gallery"
       aria-label={
-        language === "id"
-          ? `Baris portofolio ${rowIndex + 1}`
-          : `Portfolio row ${rowIndex + 1}`
+        language === "id" ? `Baris portofolio ${rowIndex + 1}` : `Portfolio row ${rowIndex + 1}`
       }
     >
       {items.map((item, idx) => {
@@ -709,6 +715,8 @@ function OrderPanel({
   const [termsOpen, setTermsOpen] = useState(false);
   const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
   const [includeAddons, setIncludeAddons] = useState(false);
+  const [selectedAddons, setSelectedAddons] = useState<string[]>([]);
+  const [submittedWhatsAppUrl, setSubmittedWhatsAppUrl] = useState<string | null>(null);
 
   useEffect(() => {
     setPortalTarget(document.body);
@@ -732,34 +740,25 @@ function OrderPanel({
     event.preventDefault();
     const form = event.currentTarget;
     const formData = new FormData(form);
-    const selectedAddons = includeAddons
-      ? Array.from(
-          form.querySelectorAll<HTMLInputElement>('input[name="layanan_tambahan"]:checked'),
-        ).map((input) => {
-          const label = input.closest("label");
-          const optionName = label?.querySelector("strong")?.textContent?.trim() ?? "";
-          const price = label?.querySelector("b")?.textContent?.trim() ?? "";
-          return `${optionName} (${price})`;
-        })
-      : [];
     const name = String(formData.get("nama") ?? "").trim();
-    const deadline = String(formData.get("deadline") ?? "").trim();
-    const category =
-      form
-        .querySelector<HTMLSelectElement>('select[name="kategori"]')
-        ?.selectedOptions[0]?.textContent?.split("(")[0]
-        ?.trim() ?? "";
+    const category = String(formData.get("kategori") ?? "").trim();
+    const duration = String(formData.get("deadline") ?? "").trim();
     const description = String(formData.get("deskripsi") ?? "").trim();
     const portfolioAllowed = formData.has("izin_portofolio");
-    const message =
-      language === "en"
-        ? `Hello HT Dev, I’d like to place an order.\n\nName: ${name}\nService: ${category}\nDeadline: ${deadline}\nAdd-ons: ${selectedAddons.length ? selectedAddons.join(", ") : "None"}\nPortfolio permission (Rp25,000 discount): ${portfolioAllowed ? "Yes" : "No"}\n\nProject overview:\n${description}`
-        : `Halo HT Dev, saya mau order.\n\nNama: ${name}\nSkema: ${category}\nDeadline: ${deadline}\nAdd-on: ${selectedAddons.length ? selectedAddons.join(", ") : "Tidak ada"}\nIzin portofolio (diskon Rp25.000): ${portfolioAllowed ? "Ya" : "Tidak"}\n\nGambaran proyek:\n${description}`;
-    window.open(
-      `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`,
-      "_blank",
-      "noopener,noreferrer",
-    );
+    const addonDetails = includeAddons
+      ? selectedAddons.map((addon) => `- ${addon}`).join("\n")
+      : "- Tidak memilih add-on";
+    const message = `*ORDER & DISCUSSION - HT Dev*\n\n*Nama:* ${name}\n*Kategori:* ${category}\n*Durasi:* ${duration}\n\n*Kebutuhan & Fitur:*\n${description}\n\n*Add-on:*\n${addonDetails}\n\n*Diskon portofolio Rp25.000:* ${portfolioAllowed ? "Ya" : "Tidak"}\n\nMohon dicek ya, terima kasih!`;
+    const url = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(message)}`;
+    const openedWindow = window.open(url, "_blank", "noopener,noreferrer");
+    if (!openedWindow) window.location.href = url;
+    setSubmittedWhatsAppUrl(url);
+  }
+
+  function reopenWhatsApp() {
+    if (!submittedWhatsAppUrl) return;
+    const openedWindow = window.open(submittedWhatsAppUrl, "_blank", "noopener,noreferrer");
+    if (!openedWindow) window.location.href = submittedWhatsAppUrl;
   }
 
   const exclusivePackage = prices.find((item) => item.name === "Paket Eksklusif");
@@ -1087,121 +1086,172 @@ function OrderPanel({
                 </p>
               </div>
             </div>
-            <form className="order-form" onSubmit={submitOrder}>
-              <label className="form-field">
+            {submittedWhatsAppUrl ? (
+              <div className="form-success" role="status">
                 <span>
-                  Nama lengkap / panggilan <i>*</i>
+                  <Check aria-hidden="true" />
                 </span>
-                <input
-                  name="nama"
-                  type="text"
-                  placeholder="Masukkan namamu atau nama brand/instansi..."
-                  autoComplete="name"
-                  required
-                  minLength={2}
-                />
-              </label>
-              <div className="form-field-grid">
-                <label className="form-field">
-                  <span>
-                    Pilih skema layanan <i>*</i>
-                  </span>
-                  <select
-                    name="kategori"
-                    required
-                    value={selectedCategory}
-                    onChange={(event) => setSelectedCategory(event.target.value)}
-                  >
-                    {prices.map((item) => (
-                      <option key={item.name} value={item.name}>
-                        {item.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="form-field">
-                  <span>
-                    Target tenggat waktu <i>*</i>
-                  </span>
-                  <input name="deadline" type="text" placeholder="Contoh: 7 hari kerja" required />
-                </label>
+                <div>
+                  <strong>Pesanmu sudah disiapkan di WhatsApp. Tinggal tekan kirim ya!</strong>
+                  <Button type="button" className="pill-button" onClick={reopenWhatsApp}>
+                    <MessageCircle size={18} aria-hidden="true" />
+                    Buka WhatsApp lagi
+                  </Button>
+                </div>
               </div>
-              <fieldset className="addon-choice">
-                <legend>Butuh add-on?</legend>
-                <label>
+            ) : (
+              <form className="order-form" onSubmit={submitOrder}>
+                <label className="form-field">
+                  <span>
+                    Nama lengkap / panggilan <i>*</i>
+                  </span>
                   <input
-                    type="radio"
-                    name="pilih_addon"
-                    value="Ya"
-                    checked={includeAddons}
-                    onChange={() => setIncludeAddons(true)}
+                    name="nama"
+                    type="text"
+                    placeholder="Masukkan namamu atau nama brand/instansi..."
+                    autoComplete="name"
+                    required
+                    minLength={2}
                   />
-                  <span>Ya</span>
                 </label>
-                <label>
-                  <input
-                    type="radio"
-                    name="pilih_addon"
-                    value="Tidak"
-                    checked={!includeAddons}
-                    onChange={() => setIncludeAddons(false)}
-                  />
-                  <span>Tidak</span>
-                </label>
-              </fieldset>
-              {includeAddons && (
-                <fieldset className="addon-options">
-                  <legend>Pilih add-on</legend>
-                  {[
-                    ["ml", "Machine Learning / Computer Vision", "+Rp300.000/fitur"],
-                    ["figma-parallel", "Mockup UI/UX Figma, tanpa verifikasi", "+Rp20.000/halaman"],
-                    ["figma-review", "Mockup UI/UX Figma, dengan verifikasi", "+Rp25.000/halaman"],
-                    ["docs-bundle", "Dokumen Formal, paket lengkap", "+Rp280.000"],
-                    ["docs-single", "Dokumen Formal, satuan", "+Rp75.000/dokumen"],
-                    ["docs-verification", "Dokumen Formal, verifikasi bertahap", "+Rp50.000"],
-                  ].map(([id, label, price]) => (
-                    <label className="addon-option addon-form-row" key={id}>
-                      <input
-                        type="checkbox"
-                        name="layanan_tambahan"
-                        value={`${label} (${price})`}
-                      />
-                      <span>
-                        <strong>{label}</strong>
-                        <b>{price}</b>
-                      </span>
-                    </label>
-                  ))}
+                <div className="form-field-grid">
+                  <label className="form-field">
+                    <span>
+                      Pilih skema layanan <i>*</i>
+                    </span>
+                    <select
+                      name="kategori"
+                      required
+                      value={selectedCategory}
+                      onChange={(event) => setSelectedCategory(event.target.value)}
+                    >
+                      {prices.map((item) => (
+                        <option key={item.name} value={item.name}>
+                          {item.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="form-field">
+                    <span>
+                      Target tenggat waktu <i>*</i>
+                    </span>
+                    <input
+                      name="deadline"
+                      type="text"
+                      placeholder={
+                        language === "id"
+                          ? "Contoh: 26 Desember 2026"
+                          : "Example: December 26, 2026"
+                      }
+                      required
+                    />
+                  </label>
+                </div>
+                <fieldset className="addon-choice">
+                  <legend>Butuh add-on?</legend>
+                  <label>
+                    <input
+                      type="radio"
+                      name="pilih_addon"
+                      value="Ya"
+                      checked={includeAddons}
+                      onChange={() => setIncludeAddons(true)}
+                    />
+                    <span>Ya</span>
+                  </label>
+                  <label>
+                    <input
+                      type="radio"
+                      name="pilih_addon"
+                      value="Tidak"
+                      checked={!includeAddons}
+                      onChange={() => {
+                        setIncludeAddons(false);
+                        setSelectedAddons([]);
+                      }}
+                    />
+                    <span>Tidak</span>
+                  </label>
                 </fieldset>
-              )}
-              <label className="form-field">
-                <span>
-                  Penjelasan desain & alur sistem <i>*</i>
-                </span>
-                <textarea
-                  name="deskripsi"
-                  placeholder="Ceritakan gambaran proyek, fitur utama, referensi desain, atau pertanyaan lainnya..."
-                  rows={4}
-                  required
-                  minLength={10}
-                />
-              </label>
-              <label className="portfolio-consent">
-                <input name="izin_portofolio" type="checkbox" value="Ya, dengan diskon Rp25.000" />
-                <span className="consent-check">
-                  <Check size={13} />
-                </span>
-                <span>
-                  Saya mengizinkan proyek ditampilkan sebagai portofolio HT Dev{" "}
-                  <strong>(diskon Rp25.000)</strong>
-                </span>
-              </label>
-              <Button type="submit" className="pill-button form-submit">
-                <img className="whatsapp-icon" src="/whatsapp.svg" alt="" aria-hidden="true" />
-                Kirim via WhatsApp
-              </Button>
-              <p className="response-note">Respon cepat, kurang dari 24 jam kerja.</p>
-            </form>
+                {includeAddons && (
+                  <fieldset className="addon-options">
+                    <legend>Pilih add-on</legend>
+                    {[
+                      ["ml", "Machine Learning / Computer Vision", "+Rp300.000/fitur"],
+                      [
+                        "figma-parallel",
+                        "Mockup UI/UX Figma, tanpa verifikasi",
+                        "+Rp20.000/halaman",
+                      ],
+                      [
+                        "figma-review",
+                        "Mockup UI/UX Figma, dengan verifikasi",
+                        "+Rp25.000/halaman",
+                      ],
+                      ["docs-bundle", "Dokumen Formal, paket lengkap", "+Rp280.000"],
+                      ["docs-single", "Dokumen Formal, satuan", "+Rp75.000/dokumen"],
+                      ["docs-verification", "Dokumen Formal, verifikasi bertahap", "+Rp50.000"],
+                    ].map(([id, label, price]) => (
+                      <label className="addon-option addon-form-row" key={id}>
+                        <input
+                          type="checkbox"
+                          name="layanan_tambahan"
+                          value={`${label} (${price})`}
+                          checked={selectedAddons.includes(`${label} (${price})`)}
+                          onChange={(event) => {
+                            const addon = event.currentTarget.value;
+                            const checked = event.currentTarget.checked;
+                            setSelectedAddons((current) =>
+                              checked
+                                ? current.includes(addon)
+                                  ? current
+                                  : [...current, addon]
+                                : current.filter((item) => item !== addon),
+                            );
+                          }}
+                        />
+                        <span>
+                          <strong>{label}</strong>
+                          <b>{price}</b>
+                        </span>
+                      </label>
+                    ))}
+                  </fieldset>
+                )}
+                <label className="form-field">
+                  <span>
+                    Penjelasan desain & alur sistem <i>*</i>
+                  </span>
+                  <textarea
+                    name="deskripsi"
+                    placeholder="Ceritakan gambaran proyek, fitur utama, referensi desain, atau pertanyaan lainnya..."
+                    rows={4}
+                    required
+                    minLength={10}
+                  />
+                </label>
+                <label className="portfolio-consent">
+                  <input
+                    name="izin_portofolio"
+                    type="checkbox"
+                    value="Ya, dengan diskon Rp25.000"
+                  />
+                  <span className="consent-check">
+                    <Check size={13} />
+                  </span>
+                  <span>
+                    Saya mengizinkan proyek ditampilkan sebagai portofolio HT Dev{" "}
+                    <strong>(diskon Rp25.000)</strong>
+                  </span>
+                </label>
+                <Button type="submit" className="pill-button form-submit">
+                  <MessageCircle size={19} aria-hidden="true" />
+                  Kirim via WhatsApp
+                </Button>
+                <p className="response-note">Respon cepat, kurang dari 24 jam kerja.</p>
+              </form>
+            )}
           </section>
         </div>
       </LocalizedContent>

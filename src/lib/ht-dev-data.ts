@@ -45,7 +45,10 @@ export const portfolioProjects: PortfolioProject[] = [
   {
     id: "adil",
     label: { id: "Deteksi AI", en: "AI Detection" },
-    title: { id: "Website Analisis & Deteksi Berbasis AI", en: "AI-Powered Analysis & Detection Website" },
+    title: {
+      id: "Website Analisis & Deteksi Berbasis AI",
+      en: "AI-Powered Analysis & Detection Website",
+    },
     desc: {
       id: "Aplikasi web pendeteksi kemiripan dari teks, PDF, dan gambar.",
       en: "Web app that detects similarity across text, PDFs, and images.",
@@ -91,14 +94,15 @@ export const portfolioProjects: PortfolioProject[] = [
         "Smooth GSAP animations",
       ],
     },
-    media: [
-      { type: "video", id: "prokerkita" },
-    ],
+    media: [{ type: "video", id: "prokerkita" }],
   },
   {
     id: "kerjaasyik",
     label: { id: "Pengecek Online", en: "Online Checker" },
-    title: { id: "Website Pengecek & Kalkulator Online", en: "Online Checker & Calculator Website" },
+    title: {
+      id: "Website Pengecek & Kalkulator Online",
+      en: "Online Checker & Calculator Website",
+    },
     desc: {
       id: "Website pengecekan lowongan dan estimasi gaji.",
       en: "Website for job-posting checks and salary estimates.",
@@ -117,9 +121,7 @@ export const portfolioProjects: PortfolioProject[] = [
         "Responsive, animated UI",
       ],
     },
-    media: [
-      { type: "video", id: "kejasyik" },
-    ],
+    media: [{ type: "video", id: "kejasyik" }],
   },
   {
     id: "recircle",
@@ -143,36 +145,33 @@ export const portfolioProjects: PortfolioProject[] = [
         "Admin dashboard & seller verification",
       ],
     },
-    media: [
-      { type: "video", id: "recircle-main" },
-    ],
+    media: [{ type: "video", id: "recircle-main" }],
   },
   {
-    id: "jejakbumi",
-    label: { id: "UI/UX Mobile", en: "Mobile UI/UX" },
-    title: { id: "Desain UI/UX Aplikasi Mobile", en: "Mobile App UI/UX Design" },
+    id: "hadirpay",
+    label: { id: "CRM & Akuntansi", en: "CRM & Accounting" },
+    title: { id: "Website CRM & Akuntansi HadirPay", en: "HadirPay CRM & Accounting Website" },
     desc: {
-      id: "Desain aplikasi mobile dari wireframe sampai prototype.",
-      en: "Mobile app design from wireframe to prototype.",
+      id: "Platform bisnis untuk mengelola pelanggan, transaksi, pencatatan keuangan, dan absensi karyawan dalam satu website.",
+      en: "A business platform for managing customers, transactions, financial records, and employee attendance in one website.",
     },
     checks: {
       id: [
-        "User flow & wireframe",
-        "Design system konsisten",
-        "Prototype interaktif Figma",
-        "Fitur gamifikasi (misi & poin)",
+        "Pencatatan transaksi dan perhitungan keuangan otomatis",
+        "Login multi-role untuk 4 jenis pengguna",
+        "Absensi karyawan berbasis lokasi (GPS)",
+        "Manajemen data pelanggan dan riwayat transaksi",
+        "Dashboard ringkasan bisnis dan laporan keuangan",
       ],
       en: [
-        "User flow & wireframe",
-        "Consistent design system",
-        "Interactive Figma prototype",
-        "Gamification (missions & points)",
+        "Automatic transaction recording and financial calculations",
+        "Multi-role login for 4 user types",
+        "Location-based employee attendance (GPS)",
+        "Customer records and transaction history management",
+        "Business overview dashboard and financial reports",
       ],
     },
-    media: [
-      { type: "image", id: "Tanpa_judul_Presentasi" },
-      { type: "image", id: "download_13" },
-    ],
+    media: [{ type: "video", id: "hadirpay" }],
   },
 ];
 
