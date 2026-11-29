@@ -27,6 +27,7 @@ import {
 } from "@/lib/ht-dev-data";
 import { MediaLoop } from "@/components/MediaLoop";
 import { LocalizedContent, type Language } from "@/lib/localization";
+import { submitOrderToSheets } from "@/lib/order-sheet";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -58,8 +59,6 @@ const panels = [
 
 const motionEase = [0.22, 1, 0.36, 1] as const;
 const WA_NUMBER = "6285118537451"; // international format, no "+", no spaces, no leading 0
-const SHEETS_URL =
-  "https://script.google.com/macros/s/AKfycby_aI5gwRjnKEGox22vRwgBduLNeM6WOuiRqWShZKtlmHlvccVavftfM0RTEANDD8AS6w/exec";
 
 function HTDevSite() {
   const [activePanel, setActivePanel] = useState(1);
@@ -133,6 +132,9 @@ function HTDevSite() {
               onClick={() => changePanel(1)}
               aria-label="HT Dev, ke beranda"
             >
+              <span className="brand-mark" aria-hidden="true">
+                <img src="/logo.png" alt="" className="brand-logo" />
+              </span>
               <span className="brand-name">
                 HT Dev<span className="brand-period">.</span>
                 <span className="brand-caption">
@@ -752,19 +754,15 @@ function OrderPanel({
       : "- Tidak memilih add-on";
     const message = `*ORDER & DISCUSSION - HT Dev*\n\n*Nama:* ${name}\n*Kategori:* ${category}\n*Durasi:* ${duration}\n\n*Kebutuhan & Fitur:*\n${description}\n\n*Add-on:*\n${addonDetails}\n\n*Diskon portofolio Rp25.000:* ${portfolioAllowed ? "Ya" : "Tidak"}\n\nMohon dicek ya, terima kasih!`;
     const url = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(message)}`;
-    fetch(SHEETS_URL, {
-      method: "POST",
-      mode: "no-cors",
-      keepalive: true,
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({
+    submitOrderToSheets({
+      data: {
         nama: name,
         kategori: category,
         tenggat: duration,
         addon: includeAddons ? selectedAddons.join("\n") : "",
         deskripsi: description,
         portofolio: portfolioAllowed,
-      }),
+      },
     }).catch(() => {});
     const openedWindow = window.open(url, "_blank", "noopener,noreferrer");
     if (!openedWindow) window.location.href = url;
