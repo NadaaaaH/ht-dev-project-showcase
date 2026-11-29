@@ -6,7 +6,7 @@ import type { MediaItem } from "@/lib/cloudinary";
 
 export interface PortfolioProject {
   id: string;
-  label: { id: string; en: string };
+  category: { id: string; en: string };
   title: { id: string; en: string };
   desc: { id: string; en: string };
   checks: { id: string[]; en: string[] };
@@ -16,7 +16,7 @@ export interface PortfolioProject {
 export const portfolioProjects: PortfolioProject[] = [
   {
     id: "tumbuhberbagi",
-    label: { id: "Ujian Online", en: "Online Exam" },
+    category: { id: "Ujian Online", en: "Online Exam" },
     title: { id: "Website Ujian & Pembelajaran Online", en: "Online Exam & Learning Website" },
     desc: {
       id: "Platform ujian simulasi online dengan penilaian otomatis.",
@@ -44,7 +44,7 @@ export const portfolioProjects: PortfolioProject[] = [
   },
   {
     id: "adil",
-    label: { id: "Deteksi AI", en: "AI Detection" },
+    category: { id: "Deteksi AI", en: "AI Detection" },
     title: {
       id: "Website Analisis & Deteksi Berbasis AI",
       en: "AI-Powered Analysis & Detection Website",
@@ -74,7 +74,7 @@ export const portfolioProjects: PortfolioProject[] = [
   },
   {
     id: "prokerkita",
-    label: { id: "Perencanaan", en: "Planning" },
+    category: { id: "Perencanaan", en: "Planning" },
     title: { id: "Website Perencanaan Interaktif", en: "Interactive Planning Website" },
     desc: {
       id: "Website perencanaan program dengan peta dan grafik interaktif.",
@@ -98,7 +98,7 @@ export const portfolioProjects: PortfolioProject[] = [
   },
   {
     id: "kerjaasyik",
-    label: { id: "Pengecek Online", en: "Online Checker" },
+    category: { id: "Pengecek Online", en: "Online Checker" },
     title: {
       id: "Website Pengecek & Kalkulator Online",
       en: "Online Checker & Calculator Website",
@@ -125,7 +125,7 @@ export const portfolioProjects: PortfolioProject[] = [
   },
   {
     id: "recircle",
-    label: { id: "E-Commerce", en: "E-Commerce" },
+    category: { id: "E-Commerce", en: "E-Commerce" },
     title: { id: "Website E-Commerce Preloved", en: "Preloved E-Commerce Website" },
     desc: {
       id: "Website penjualan untuk aplikasi preloved.",
@@ -149,7 +149,7 @@ export const portfolioProjects: PortfolioProject[] = [
   },
   {
     id: "hadirpay",
-    label: { id: "CRM & Akuntansi", en: "CRM & Accounting" },
+    category: { id: "CRM & Akuntansi", en: "CRM & Accounting" },
     title: { id: "Website CRM & Akuntansi HadirPay", en: "HadirPay CRM & Accounting Website" },
     desc: {
       id: "Platform bisnis untuk mengelola pelanggan, transaksi, pencatatan keuangan, dan absensi karyawan dalam satu website.",

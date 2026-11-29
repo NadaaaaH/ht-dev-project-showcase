@@ -263,31 +263,33 @@ const HOME_FEATURES = [
   {
     icon: <FileText size={44} strokeWidth={1.75} />,
     title: "Harga Transparan di Awal",
-    text: "Estimasi harga tertera jelas dan setiap biaya tambahan selalu disepakati sebelum DP tanpa biaya tersembunyi.",
+    text: "Biaya jelas sejak awal; biaya tambahan disepakati sebelum DP.",
   },
   {
     icon: <Layers3 size={44} strokeWidth={1.75} />,
     title: "Hak Milik Penuh 100%",
-    text: "Seluruh source code, akses database, dan konfigurasi deployment dipindahkan sepenuhnya ke akunmu setelah pelunasan.",
+    text: "Source code, database, dan deployment jadi milikmu setelah pelunasan.",
   },
   {
     icon: <Code2 size={44} strokeWidth={1.75} />,
     title: "Kode Bersih + Dokumentasi",
-    text: "Proyek diserahkan lewat repositori GitHub yang rapi lengkap dengan file README dan PDF alur sistem agar mudah dikembangkan kembali.",
+    text: "Kode rapi, README, dan panduan PDF untuk pengembangan berikutnya.",
   },
   {
     icon: <Check size={44} strokeWidth={1.75} />,
     title: "Revisi & Garansi Terjamin",
-    text: "Dapatkan 3x kesempatan revisi dalam 7 hari serta garansi perbaikan bug selama 14 hari setelah serah terima.",
+    text: "3x revisi dalam 7 hari dan garansi bug selama 14 hari.",
   },
 ] as const;
 
 const FeatureCard = memo(function FeatureCard({
   feature,
   index,
+  language,
 }: {
   feature: (typeof HOME_FEATURES)[number];
   index: number;
+  language: Language;
 }) {
   const [isTapped, setIsTapped] = useState(false);
   const tapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -325,7 +327,9 @@ const FeatureCard = memo(function FeatureCard({
           <div className="feature-icon" aria-hidden="true">
             {feature.icon}
           </div>
-          <h2>{feature.title}</h2>
+          <LocalizedContent language={language}>
+            <h2>{feature.title}</h2>
+          </LocalizedContent>
         </div>
         <svg
           className="feature-wave"
@@ -343,12 +347,171 @@ const FeatureCard = memo(function FeatureCard({
         </svg>
         <div className="feature-detail">
           <span className="feature-number">0{index + 1}</span>
-          <p>{feature.text}</p>
+          <LocalizedContent language={language}>
+            <p>{feature.text}</p>
+          </LocalizedContent>
         </div>
       </article>
     </div>
   );
 });
+
+type StickerKind = "sparkle" | "laptop" | "code" | "plane" | "badge" | "bulb" | "cursor";
+
+function Sticker({ kind, className = "" }: { kind: StickerKind; className?: string }) {
+  return (
+    <span className={`sticker sticker-${kind} ${className}`} aria-hidden="true">
+      {kind === "sparkle" && (
+        <svg viewBox="0 0 64 64" focusable="false">
+          <path
+            d="M32 4 39 24 60 32 39 39 32 60 24 39 4 32 24 24Z"
+            fill="var(--peach)"
+            stroke="white"
+            strokeLinejoin="round"
+            strokeWidth="7"
+          />
+          <path
+            d="m49 4 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z"
+            fill="var(--primary)"
+            stroke="white"
+            strokeLinejoin="round"
+            strokeWidth="4"
+          />
+        </svg>
+      )}
+      {kind === "laptop" && (
+        <svg viewBox="0 0 72 64" focusable="false">
+          <rect
+            x="12"
+            y="7"
+            width="48"
+            height="38"
+            rx="6"
+            fill="var(--primary)"
+            stroke="white"
+            strokeWidth="7"
+          />
+          <rect x="19" y="14" width="34" height="24" rx="2" fill="var(--lavender-soft)" />
+          <path
+            d="M6 49h60l-6 8H12Z"
+            fill="var(--peach)"
+            stroke="white"
+            strokeLinejoin="round"
+            strokeWidth="6"
+          />
+          <path d="M30 50h12" stroke="var(--primary)" strokeLinecap="round" strokeWidth="3" />
+        </svg>
+      )}
+      {kind === "code" && (
+        <svg viewBox="0 0 72 64" focusable="false">
+          <path
+            d="m24 13-16 19 16 19M48 13l16 19-16 19M42 8 30 56"
+            fill="none"
+            stroke="white"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="12"
+          />
+          <path
+            d="m24 13-16 19 16 19M48 13l16 19-16 19M42 8 30 56"
+            fill="none"
+            stroke="var(--primary)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="5"
+          />
+        </svg>
+      )}
+      {kind === "plane" && (
+        <svg viewBox="0 0 72 64" focusable="false">
+          <path
+            d="m8 29 55-20-20 48-9-19Z"
+            fill="var(--peach)"
+            stroke="white"
+            strokeLinejoin="round"
+            strokeWidth="7"
+          />
+          <path
+            d="m34 38 29-29-20 48-9-19Z"
+            fill="var(--primary)"
+            stroke="white"
+            strokeLinejoin="round"
+            strokeWidth="5"
+          />
+          <path
+            d="M6 51c8 2 12 0 16-5"
+            fill="none"
+            stroke="var(--primary)"
+            strokeLinecap="round"
+            strokeWidth="4"
+          />
+        </svg>
+      )}
+      {kind === "badge" && (
+        <svg viewBox="0 0 64 68" focusable="false">
+          <path
+            d="m32 4 8 5 10-1 4 10 7 7-4 10 1 10-9 6-5 9-11-2-10 2-6-9-9-6 1-10-4-10 7-7 4-10 10 1Z"
+            fill="var(--peach)"
+            stroke="white"
+            strokeLinejoin="round"
+            strokeWidth="6"
+          />
+          <path
+            d="m19 33 9 9 18-20"
+            fill="none"
+            stroke="var(--primary)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="6"
+          />
+        </svg>
+      )}
+      {kind === "bulb" && (
+        <svg viewBox="0 0 64 68" focusable="false">
+          <path
+            d="M32 8a20 20 0 0 0-12 36c4 3 5 7 5 10h14c0-3 1-7 5-10A20 20 0 0 0 32 8Z"
+            fill="var(--lavender-soft)"
+            stroke="white"
+            strokeLinejoin="round"
+            strokeWidth="7"
+          />
+          <path
+            d="M25 54h14m-12 7h10M32 1v-1M7 12l-4-4m54 4 4-4M7 32H1m62 0h-6"
+            fill="none"
+            stroke="var(--primary)"
+            strokeLinecap="round"
+            strokeWidth="4"
+          />
+          <path
+            d="M25 28c2-5 12-5 14 0"
+            fill="none"
+            stroke="var(--peach-dark)"
+            strokeLinecap="round"
+            strokeWidth="3"
+          />
+        </svg>
+      )}
+      {kind === "cursor" && (
+        <svg viewBox="0 0 64 68" focusable="false">
+          <path
+            d="M12 7c-.2-4 4-5.8 7-3l36 32c3 2.8 1.4 7.3-2.7 7.8l-13 1.5 8 12.5c1.7 2.7.7 6.1-2.3 7.2l-4 1.5c-2.6 1-5.6-.1-6.9-2.6l-7-13.5-8 9.5c-2.7 3.2-7.8 1.5-8-2.7Z"
+            fill="var(--primary)"
+            stroke="white"
+            strokeLinejoin="round"
+            strokeWidth="7"
+          />
+          <path
+            d="m24 22 5 5m5 7c2-2 5-2 7 0m-8 5 5 1"
+            fill="none"
+            stroke="white"
+            strokeLinecap="round"
+            strokeWidth="3"
+          />
+        </svg>
+      )}
+    </span>
+  );
+}
 
 function HomePanel({
   language,
@@ -360,6 +523,12 @@ function HomePanel({
   return (
     <div className="home-panel content-wrap">
       <LocalizedContent language={language}>
+        <div className="sticker-hero-layer" aria-hidden="true">
+          <Sticker kind="sparkle" className="sticker-hero-sparkle" />
+          <Sticker kind="laptop" className="sticker-hero-laptop" />
+          <Sticker kind="code" className="sticker-hero-code" />
+          <Sticker kind="plane" className="sticker-hero-plane" />
+        </div>
         <div className="hero-intro">
           <p className="hero-headline">
             Solusi Digital
@@ -374,13 +543,29 @@ function HomePanel({
           <div className="hero-actions" />
           <div className="hero-proof" />
         </div>
+        <div className="sticker-mobile-hero" aria-hidden="true">
+          <Sticker kind="sparkle" />
+          <Sticker kind="code" />
+          <Sticker kind="plane" />
+          <Sticker kind="bulb" className="sticker-tablet-bulb" />
+        </div>
         <section className="feature-section" aria-label="Keunggulan HT Dev">
           <div className="feature-grid">
             {HOME_FEATURES.map((feature, index) => (
-              <FeatureCard key={feature.title} feature={feature} index={index} />
+              <FeatureCard
+                key={feature.title}
+                feature={feature}
+                index={index}
+                language={language}
+              />
             ))}
           </div>
         </section>
+        <div className="sticker-section-row" aria-hidden="true">
+          <Sticker kind="badge" className="sticker-section-desktop" />
+          <Sticker kind="bulb" className="sticker-section-bulb" />
+          <Sticker kind="cursor" className="sticker-section-desktop" />
+        </div>
         <section className="process-section" aria-labelledby="process-title">
           <header className="process-heading">
             <h2 id="process-title">Alur Pemesanan</h2>
@@ -653,9 +838,9 @@ const PortfolioProjectCard = memo(function PortfolioProjectCard({
 }: PortfolioProjectCardProps) {
   const cardRef = useRef<HTMLButtonElement>(null);
   const title = item.title[language];
+  const category = item.category[language];
   const desc = item.desc[language];
   const checks = item.checks[language];
-  const label = item.label[language];
 
   return (
     <button
@@ -678,28 +863,30 @@ const PortfolioProjectCard = memo(function PortfolioProjectCard({
         {/* Gradient shade overlay */}
         <span className="project-shade" aria-hidden="true" />
 
-        {/* Collapsed label (stays in DOM; opacity animated via CSS) */}
+        {/* Collapsed controls */}
         <span className="collapsed-project-mark" aria-hidden={isActive}>
           <span className="collapsed-project-icon" aria-hidden="true">
             <ArrowUpRight size={15} />
           </span>
-          <small>{label}</small>
           <ChevronDown className="collapsed-project-chevron" size={18} aria-hidden="true" />
         </span>
       </div>
 
-      {/* Expanded content (stays in DOM; text container has fixed width on desktop, bottom block on mobile) */}
-      <div className="project-card-copy-wrap" aria-hidden={!isActive}>
+      {/* Keep one title node mounted while the card changes state. */}
+      <div className="project-card-copy-wrap">
         <span className="project-card-copy">
           <strong className="project-card-title">{title}</strong>
-          <span className="project-card-description">{desc}</span>
-          <span className="project-card-features">
-            {checks.map((check) => (
-              <span key={check}>
-                <Check size={12} aria-hidden="true" />
-                <span>{check}</span>
-              </span>
-            ))}
+          <small className="project-card-category">{category}</small>
+          <span className="project-card-info" aria-hidden={!isActive}>
+            <span className="project-card-description">{desc}</span>
+            <span className="project-card-features">
+              {checks.map((check) => (
+                <span key={check}>
+                  <Check size={12} aria-hidden="true" />
+                  <span>{check}</span>
+                </span>
+              ))}
+            </span>
           </span>
         </span>
       </div>
@@ -826,9 +1013,11 @@ function OrderPanel({
                       <small>{item.note}</small>
                       <span className="price-points">{item.points.join(" · ")}</span>
                     </span>
-                    <span className="price-value">{item.price}</span>
-                    <span className="price-arrow">
-                      <ArrowUpRight size={16} />
+                    <span className="price-row-footer">
+                      <span className="price-value">{item.price}</span>
+                      <span className="price-arrow">
+                        <ArrowUpRight size={16} />
+                      </span>
                     </span>
                   </button>
                 ))}
@@ -844,7 +1033,7 @@ function OrderPanel({
                   <article className="addon-row" key={addon.id}>
                     {addon.id === "machine-learning" || addon.id === "additional-revisions" ? (
                       <>
-                        <div className="addon-card-heading">
+                        <div className="addon-card-heading addon-card-heading-full-width">
                           <div>
                             <strong>{addon.name}</strong>
                             <small>{addon.note}</small>
@@ -931,8 +1120,14 @@ function OrderPanel({
                 aria-pressed={selectedCategory === exclusivePackage.name}
               >
                 <span className="exclusive-card-top">
+                  <span className="exclusive-number">05</span>
                   <strong className="exclusive-name">{exclusivePackage.name}</strong>
-                  <strong className="exclusive-price">{exclusivePackage.price}</strong>
+                  <span className="exclusive-card-footer">
+                    <strong className="exclusive-price">{exclusivePackage.price}</strong>
+                    <span className="exclusive-arrow">
+                      <ArrowUpRight size={16} aria-hidden="true" />
+                    </span>
+                  </span>
                 </span>
                 <span className="exclusive-note">{exclusivePackage.note}</span>
                 <span className="exclusive-points">

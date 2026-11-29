@@ -53,6 +53,18 @@ const english: Record<string, string> = {
   "Butuh website untuk usaha atau event?": "Need a website for your business or event?",
   "Punya ide aplikasi yang belum terwujud?": "Have an app idea waiting to happen?",
   "Ayo selesaikan bersama HT Dev.": "Let's finish it together with HT Dev.",
+  "Harga Transparan di Awal": "Transparent Pricing Upfront",
+  "Biaya jelas sejak awal; biaya tambahan disepakati sebelum DP.":
+    "Clear costs from the start; extras are agreed before the deposit.",
+  "Hak Milik Penuh 100%": "100% Ownership",
+  "Source code, database, dan deployment jadi milikmu setelah pelunasan.":
+    "The source code, database, and deployment become yours after final payment.",
+  "Kode Bersih + Dokumentasi": "Clean Code + Documentation",
+  "Kode rapi, README, dan panduan PDF untuk pengembangan berikutnya.":
+    "Well-organized code, a README, and a PDF guide for future development.",
+  "Revisi & Garansi Terjamin": "Revisions & Warranty Included",
+  "3x revisi dalam 7 hari dan garansi bug selama 14 hari.":
+    "3 revision rounds within 7 days and a 14-day bug-fix warranty.",
   "Alur Pemesanan": "Order Flow",
   "Dari pesan sampai proyek jadi, ini alurnya.": "From order to delivery, here’s the flow.",
   Pemesanan: "Order",
